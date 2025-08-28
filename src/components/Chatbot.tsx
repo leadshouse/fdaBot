@@ -25,21 +25,22 @@ export default function Chatbot() {
 
   // --- Handlers ---
   const handleSend = () => {
-    if (!input.trim()) return;
+    const userText = input.trim();
+    if (!userText) return;
 
     // Add user message
-    const newMessages = [...messages, { text: input, sender: "user" }];
-    setMessages(newMessages);
+    setMessages(prev => [...prev, { text: userText, sender: "user" }]);
 
-    // Decide bot reply (basic rules)
-    let reply = `You said: ${input}`; // default echo
-    if (input.toLowerCase() === "hi") reply = "Hello 👋";
-    else if (input.toLowerCase() === "bye") reply = "Goodbye 👋";
-    else if (input.toLowerCase().includes("help")) reply = "How can I help you? 🤔";
+    // Simple rules + echo
+    let reply = `You said: ${userText}`;
+    const lower = userText.toLowerCase();
+    if (lower === "hi") reply = "Hello 👋";
+    else if (lower === "bye") reply = "Goodbye 👋";
+    else if (lower.includes("help")) reply = "How can I help you? 🤔";
 
     // Add bot reply after delay
     setTimeout(() => {
-      setMessages([...newMessages, { text: reply, sender: "bot" }]);
+      setMessages(prev => [...prev, { text: reply, sender: "bot" }]);
     }, 500);
 
     // Clear input
@@ -79,15 +80,22 @@ export default function Chatbot() {
       <div className="p-3 border-t flex gap-2">
         <input
           type="text"
+          aria-label="Type your message"
           value={input}
           onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && handleSend()}
           placeholder="Type a message..."
           className="flex-1 border rounded-xl px-3 py-2 text-sm focus:outline-none text-gray-800 placeholder-gray-500"
-          onKeyDown={(e) => e.key === "Enter" && handleSend()}
         />
         <button
+          type="button"
           onClick={handleSend}
-          className="bg-blue-600 text-white px-4 py-2 rounded-xl"
+          disabled={!input.trim()}
+          className={`px-4 py-2 rounded-xl text-white ${
+            input.trim()
+              ? "bg-blue-600"
+              : "bg-blue-600/60 cursor-not-allowed"
+          }`}
         >
           Send
         </button>
